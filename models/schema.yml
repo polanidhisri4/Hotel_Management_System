@@ -1,21 +1,213 @@
 version: 2
 models:
-  - name: bookings
+  - name: stg_reservation_booking
     columns:
       - name: booking_id
-        tests:
+        data_tests:
+          - unique:
+              config:
+                where: dq_status = 'VALID'
+      - name: dq_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - VALID
+                - DUPLICATE
+                - INVALID
+  - name: stg_revenue_finance
+    columns:
+      - name: transaction_id
+        data_tests:
+          - unique:
+              config:
+                where: dq_status = 'VALID'
+      - name: dq_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - VALID
+                - DUPLICATE
+                - INVALID
+  - name: stg_hotel_operations
+    columns:
+      - name: event_id
+        data_tests:
+          - unique:
+              config:
+                where: dq_status = 'VALID'
+      - name: dq_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - VALID
+                - DUPLICATE
+                - INVALID
+  - name: stg_reconciliation
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              values:
+                - PASS
+                - FAIL
+  - name: int_reservation_booking
+    columns:
+      - name: booking_id
+        data_tests:
           - unique
           - not_null
-      - name: status
-        tests:
+      - name: customer_id
+        data_tests:
+          - not_null
+      - name: booking_status
+        data_tests:
           - accepted_values:
-              arguments:
-                values: ['confirmed', 'cancelled', 'checked_in']
-      - name: guest_id
-        tests:
+              values:
+                - Confirmed
+                - Checked In
+                - Checked Out
+                - Cancelled
+                - No Show
+      - name: booking_channel
+        data_tests:
+          - accepted_values:
+              values:
+                - Website
+                - Travel Agent
+                - Walk-in
+                - Mobile App
+      - name: hotel_id
+        data_tests:
+          - accepted_values:
+              values:
+                - H001
+                - H002
+                - H003
+                - H004
+                - H005
+  - name: int_revenue_finance
+    columns:
+      - name: transaction_id
+        data_tests:
+          - unique
+          - not_null
+      - name: transaction_type
+        data_tests:
+          - accepted_values:
+              values:
+                - ROOM_PAYMENT
+                - SERVICE_CHARGE
+                - REFUND
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              values:
+                - SUCCESS
+                - FAILED
+                - REFUNDED
+                - PENDING
+      - name: booking_id
+        data_tests:
+          - not_null
           - relationships:
-              arguments:
-                to: ref('guests')
-                field: guest_id
+              to: ref('int_reservation_booking')
+              field: booking_id
               config:
                 severity: warn
+  - name: int_hotel_operations
+    columns:
+      - name: event_id
+        data_tests:
+          - unique
+          - not_null
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              values:
+                - MAINTENANCE
+                - HOUSEKEEPING
+      - name: priority
+        data_tests:
+          - accepted_values:
+              values:
+                - LOW
+                - MEDIUM
+                - HIGH
+                - CRITICAL
+  - name: int_reconciliation
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              values:
+                - PASS
+                - FAIL
+  - name: dim_hotel
+    columns:
+      - name: hotel_id
+        data_tests:
+          - unique
+          - not_null
+  - name: dim_customer
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+  - name: dim_room
+    columns:
+      - name: room_key
+        data_tests:
+          - unique
+          - not_null
+      - name: hotel_id
+        data_tests:
+          - relationships:
+              to: ref('dim_hotel')
+              field: hotel_id
+              config:
+                severity: warn
+  - name: dim_date
+    columns:
+      - name: date_day
+        data_tests:
+          - unique
+          - not_null
+  - name: fact_booking
+    columns:
+      - name: booking_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
+      - name: hotel_id
+        data_tests:
+          - relationships:
+              to: ref('dim_hotel')
+              field: hotel_id
+      - name: room_key
+        data_tests:
+          - relationships:
+              to: ref('dim_room')
+              field: room_key
+      - name: check_in_date
+        data_tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
+  - name: mart_reconciliation
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              values:
+                - PASS
+                - WARN
+                - FAIL
