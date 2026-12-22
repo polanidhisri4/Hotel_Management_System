@@ -4,4 +4,3 @@ dbt_packages/
 .user.yml
 *.log
 .env
-profiles.yml
