@@ -1,0 +1,12 @@
+hotel_mgmt:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: placeholder
+      user: placeholder
+      role: ACCOUNTADMIN
+      warehouse: HOTEL_WH
+      database: HOTEL_DB
+      schema: BRONZE
+      threads: 4
