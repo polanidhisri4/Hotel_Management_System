@@ -1,0 +1,19 @@
+name: hotel_mgmt
+version: '1.0'
+profile: hotel_mgmt
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+# The generate_schema_name macro maps configured layer names to exact Snowflake schemas.
+models:
+  hotel_mgmt:
+    staging:
+      +materialized: view
+      +schema: bronze
+    intermediate:
+      +schema: silver        # int_* models set their own incremental/merge config; int_reconciliation is a view
+    marts:
+      +materialized: table
+      +schema: gold

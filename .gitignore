@@ -1,0 +1,11 @@
+@"
+target/
+logs/
+dbt_packages/
+.user.yml
+*.log
+.vscode/
+profiles.yml
+dbt_profile.yml
+.env
+"@ | Set-Content .gitignore

@@ -1,0 +1,9 @@
+version: 2
+sources:
+  - name: bronze
+    database: HOTEL_DB
+    schema: BRONZE
+    tables:
+      - name: reservation_booking
+      - name: revenue_finance
+      - name: hotel_operations
